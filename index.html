@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubah File KE PDF</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>body{font-family:Arial;margin:0;background:#eef4fb;color:#123}.wrap{max-width:520px;margin:auto;padding:16px}h1{text-align:center}.sub{text-align:center;color:#456}button{width:100%;padding:16px;margin:7px 0;border:0;border-radius:14px;background:#229ed9;color:#fff;font-size:18px;font-weight:bold}button:disabled{background:#9db8c6}.back{background:#607d8b}.soon{background:#90a4ae}.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0}img{width:100%;border-radius:10px}.row{display:flex;gap:6px}.row button{padding:10px;font-size:15px}select,input{width:100%;padding:12px;font-size:16px;margin:6px 0}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);align-items:center;justify-content:center}.box{background:#fff;border-radius:16px;padding:20px;width:86%;max-width:360px;text-align:center}.wm{position:relative}.wm:after{content:"CONTOH";position:absolute;inset:40% 0;text-align:center;font-size:42px;font-weight:bold;color:rgba(255,0,0,.45);transform:rotate(-20deg)}</style></head>
+<body><div class="wrap">
+<div id="menu"><h1>📄 Rubah File KE PDF</h1><p class="sub">Berkas beres dari HP<br>Preview gratis, download cuma 3 ⭐</p>
+<button onclick="show('t1')">1. 📄 File Jadi PDF</button>
+<button class="soon" onclick="alert('Ganti Background Foto\n\nSegera hadir')">2. 📸 Ganti Background Foto</button>
+<button onclick="show('t3')">3. 🗜️ Perkecil Ukuran File</button>
+<button class="soon" onclick="alert('Gabung / Pisah PDF\n\nSegera hadir')">4. 📎 Gabung / Pisah PDF</button>
+<button class="soon" onclick="alert('Tanda Tangan Dokumen\n\nSegera hadir')">5. ✍️ Tanda Tangan Dokumen</button>
+<p class="sub">🔒 File diproses di HP kamu, tidak diupload ke server.</p></div>
+<div id="t1" style="display:none"><button class="back" onclick="show('menu')">⬅ Kembali</button><h2>📄 File Jadi PDF</h2>
+<input type="file" id="files" accept="image/*" multiple>
+<select id="paper"><option value="a4">Kertas A4</option><option value="f4">Kertas F4</option></select>
+<div id="list"></div><button id="dl1" disabled onclick="pay(makePdf)">Download PDF - 3 ⭐</button></div>
+<div id="t3" style="display:none"><button class="back" onclick="show('menu')">⬅ Kembali</button><h2>🗜️ Perkecil Ukuran File</h2>
+<input type="file" id="cfile" accept="image/*">
+<select id="target"><option value="200">Maksimal 200 KB</option><option value="500">Maksimal 500 KB</option><option value="1024">Maksimal 1 MB</option></select>
+<div id="cinfo"></div><div id="cprev"></div>
+<button id="dl3" disabled onclick="pay(dlCompressed)">Download Hasil - 3 ⭐</button></div>
+</div>
+<div class="modal" id="modal"><div class="box"><h3>⭐ Bayar 3 Stars</h3><p>Preview gratis, download file bersihnya 3 ⭐</p>
+<button onclick="paid()">Saya Sudah Bayar (Demo)</button><button class="back" onclick="closeM()">Batal</button></div></div>
+<script>
+let photos=[],payAction=null,blob=null;
+function show(id){['menu','t1','t3'].forEach(x=>document.getElementById(x).style.display=x==id?'block':'none')}
+function pay(f){payAction=f;modal.style.display='flex'}function closeM(){modal.style.display='none'}
+function paid(){closeM();payAction&&payAction()}
+files.onchange=e=>{[...e.target.files].slice(0,20-photos.length).forEach(f=>{let r=new FileReader();r.onload=()=>{photos.push({src:r.result,rot:0});render()};r.readAsDataURL(f)})};
+function render(){list.innerHTML=photos.map((p,i)=>`<div class="card"><b>Halaman ${i+1}</b><img style="transform:rotate(${p.rot}deg)" src="${p.src}"><div class="row"><button onclick="mv(${i},-1)">⬆</button><button onclick="mv(${i},1)">⬇</button><button onclick="photos[${i}].rot=(photos[${i}].rot+90)%360;render()">🔄</button><button onclick="photos.splice(${i},1);render()">🗑</button></div></div>`).join('');dl1.disabled=!photos.length}
+function mv(i,d){let j=i+d;if(j<0||j>=photos.length)return;[photos[i],photos[j]]=[photos[j],photos[i]];render()}
+function rotated(p){return new Promise(res=>{let im=new Image();im.onload=()=>{let c=document.createElement('canvas'),s=p.rot%180;c.width=s?im.height:im.width;c.height=s?im.width:im.height;let x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(p.rot*Math.PI/180);x.drawImage(im,-im.width/2,-im.height/2);res(c)};im.src=p.src})}
+async function makePdf(){const{jsPDF}=window.jspdf;let W=210,H=paper.value=='f4'?330:297,doc=null;
+for(let p of photos){let c=await rotated(p),land=c.width>c.height,pw=land?H:W,ph=land?W:H;
+if(!doc)doc=new jsPDF({unit:'mm',format:[pw,ph],orientation:land?'landscape':'portrait'});else doc.addPage([pw,ph],land?'landscape':'portrait');
+let s=Math.min(pw/c.width,ph/c.height);doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-c.width*s)/2,(ph-c.height*s)/2,c.width*s,c.height*s)}
+doc.save('JadiPDF-by-bow.pdf')}
+cfile.onchange=compress;target.onchange=compress;
+function compress(){let f=cfile.files[0];if(!f)return;let t=+target.value*1024,im=new Image();
+im.onload=()=>{let scale=1,q=.9;(function att(){let c=document.createElement('canvas');c.width=Math.max(200,im.width*scale);c.height=im.height*c.width/im.width;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+c.toBlob(b=>{if(b.size>t&&(q>.35||scale>.25)){q>.35?q-=.12:scale*=.8;att()}else{blob=b;cinfo.innerHTML=`<div class="card">Asli: <b>${(f.size/1024).toFixed(0)} KB</b><br>Hasil: <b>${(b.size/1024).toFixed(0)} KB</b></div>`;cprev.innerHTML=`<div class="wm"><img src="${URL.createObjectURL(b)}"></div>`;dl3.disabled=false}},'image/jpeg',q)})()};
+im.src=URL.createObjectURL(f)}
+function dlCompressed(){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='file-kecil.jpg';a.click()}
+if(window.Telegram&&Telegram.WebApp)Telegram.WebApp.ready();
+</script></body></html>
