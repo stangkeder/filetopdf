@@ -7,7 +7,7 @@
 <body><div class="wrap">
 <div id="menu"><h1>📄 Rubah File KE PDF</h1><p class="sub">Berkas beres dari HP<br>Preview gratis, download cuma 3 ⭐</p>
 <button onclick="show('t1')">1. 📄 File Jadi PDF</button>
-<button class="soon" onclick="alert('Ganti Background Foto\n\nSegera hadir')">2. 📸 Ganti Background Foto</button>
+<button onclick="show('t2')">2. 📸 Ganti Background Foto</button>
 <button onclick="show('t3')">3. 🗜️ Perkecil Ukuran File</button>
 <button class="soon" onclick="alert('Gabung / Pisah PDF\n\nSegera hadir')">4. 📎 Gabung / Pisah PDF</button>
 <button class="soon" onclick="alert('Tanda Tangan Dokumen\n\nSegera hadir')">5. ✍️ Tanda Tangan Dokumen</button>
@@ -16,6 +16,12 @@
 <input type="file" id="files" accept="image/*" multiple>
 <select id="paper"><option value="a4">Kertas A4</option><option value="f4">Kertas F4</option></select><select id="imgsize"><option value="sedang">Ukuran Gambar: Sedang</option><option value="penuh">Ukuran Gambar: Penuh Halaman</option><option value="kecil">Ukuran Gambar: Kecil</option></select>
 <div id="list"></div><button id="dl1" disabled onclick="pay(makePdf)">Download PDF - 3 ⭐</button></div>
+<div id="t2" style="display:none"><button class="back" onclick="show('menu')">⬅ Kembali</button><h2>📸 Ganti Background Foto</h2>
+<p>Upload foto pas / KTP, background lamanya diganti warna pilihan. Paling bagus kalau background lama polos.</p>
+<input type="file" id="bgfile" accept="image/*">
+<select id="bgcolor"><option value="255,0,0">Background: Merah</option><option value="0,90,200">Background: Biru</option><option value="255,255,255">Background: Putih</option><option value="180,180,180">Background: Abu-abu</option></select>
+<div id="bgprev"></div>
+<button id="dl2" disabled onclick="pay(dlBg)">Download Foto - 3 ⭐</button></div>
 <div id="t3" style="display:none"><button class="back" onclick="show('menu')">⬅ Kembali</button><h2>🗜️ Perkecil Ukuran File</h2>
 <input type="file" id="cfile" accept="image/*">
 <select id="target"><option value="200">Maksimal 200 KB</option><option value="500">Maksimal 500 KB</option><option value="1024">Maksimal 1 MB</option></select>
@@ -43,7 +49,19 @@ function compress(){let f=cfile.files[0];if(!f)return;let t=+target.value*1024,i
 im.onload=()=>{let scale=1,q=.9;(function att(){let c=document.createElement('canvas');c.width=Math.max(200,im.width*scale);c.height=im.height*c.width/im.width;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
 c.toBlob(b=>{if(b.size>t&&(q>.35||scale>.25)){q>.35?q-=.12:scale*=.8;att()}else{blob=b;cinfo.innerHTML=`<div class="card">Asli: <b>${(f.size/1024).toFixed(0)} KB</b><br>Hasil: <b>${(b.size/1024).toFixed(0)} KB</b></div>`;cprev.innerHTML=`<div class="wm"><img src="${URL.createObjectURL(b)}"></div>`;dl3.disabled=false}},'image/jpeg',q)})()};
 im.src=URL.createObjectURL(f)}
-function dlCompressed(){showLink(URL.createObjectURL(blob),'file-kecil.jpg','📥 Ambil File Kecilnya')}
+function dlCompressed(){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='file-kecil.jpg';a.click()}
 function showLink(url,name,label){let d=document.createElement('div');d.className='card';d.innerHTML='<b>✅ Sudah jadi!</b><br><br><a href="'+url+'" download="'+name+'" target="_blank" style="display:block;background:#2eab66;color:#fff;padding:16px;border-radius:14px;text-align:center;font-size:18px;font-weight:bold;text-decoration:none">'+label+'</a>';document.querySelector('.wrap').appendChild(d);d.scrollIntoView({behavior:'smooth'})}
+
+let bgCanvas=null;
+bgfile.onchange=bgcolor.onchange=()=>{let f=bgfile.files[0];if(!f)return;let img=new Image();img.onload=()=>{let scale=Math.min(1,1000/img.width);let c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;let x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);let d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width,H=c.height;
+let corners=[[2,2],[W-3,2],[2,H-3],[W-3,H-3]].map(([a,b])=>{let i=(b*W+a)*4;return[p[i],p[i+1],p[i+2]]});
+let ref=[0,1,2].map(k=>corners.reduce((a,c)=>a+c[k],0)/4);
+let tol=70,seen=new Uint8Array(W*H),stack=[];
+for(let a=0;a<W;a++){stack.push(a,(H-1)*W+a)}for(let b=0;b<H;b++){stack.push(b*W,b*W+W-1)}
+let col=bgcolor.value.split(',').map(Number);
+while(stack.length){let idx=stack.pop();if(seen[idx])continue;seen[idx]=1;let i=idx*4;let dist=Math.abs(p[i]-ref[0])+Math.abs(p[i+1]-ref[1])+Math.abs(p[i+2]-ref[2]);if(dist>tol)continue;p[i]=col[0];p[i+1]=col[1];p[i+2]=col[2];let a=idx%W,b=(idx/W)|0;if(a>0)stack.push(idx-1);if(a<W-1)stack.push(idx+1);if(b>0)stack.push(idx-W);if(b<H-1)stack.push(idx+W)}
+x.putImageData(d,0,0);bgCanvas=c;bgprev.innerHTML='<div class="wm"><img src="'+c.toDataURL('image/jpeg',.92)+'"></div>';dl2.disabled=false};img.src=URL.createObjectURL(f)};
+function dlBg(){bgCanvas.toBlob(b=>showLink(URL.createObjectURL(b),'foto-background-baru.jpg','📥 Ambil Fotonya'),'image/jpeg',.95)}
+
 if(window.Telegram&&Telegram.WebApp)Telegram.WebApp.ready();
 </script></body></html>
