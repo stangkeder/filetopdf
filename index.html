@@ -14,7 +14,7 @@
 <p class="sub">🔒 File diproses di HP kamu, tidak diupload ke server.</p></div>
 <div id="t1" style="display:none"><button class="back" onclick="show('menu')">⬅ Kembali</button><h2>📄 File Jadi PDF</h2>
 <input type="file" id="files" accept="image/*" multiple>
-<select id="paper"><option value="a4">Kertas A4</option><option value="f4">Kertas F4</option></select>
+<select id="paper"><option value="a4">Kertas A4</option><option value="f4">Kertas F4</option></select><select id="imgsize"><option value="sedang">Ukuran Gambar: Sedang</option><option value="penuh">Ukuran Gambar: Penuh Halaman</option><option value="kecil">Ukuran Gambar: Kecil</option></select>
 <div id="list"></div><button id="dl1" disabled onclick="pay(makePdf)">Download PDF - 3 ⭐</button></div>
 <div id="t3" style="display:none"><button class="back" onclick="show('menu')">⬅ Kembali</button><h2>🗜️ Perkecil Ukuran File</h2>
 <input type="file" id="cfile" accept="image/*">
@@ -36,13 +36,14 @@ function rotated(p){return new Promise(res=>{let im=new Image();im.onload=()=>{l
 async function makePdf(){const{jsPDF}=window.jspdf;let W=210,H=paper.value=='f4'?330:297,doc=null;
 for(let p of photos){let c=await rotated(p),land=c.width>c.height,pw=land?H:W,ph=land?W:H;
 if(!doc)doc=new jsPDF({unit:'mm',format:[pw,ph],orientation:land?'landscape':'portrait'});else doc.addPage([pw,ph],land?'landscape':'portrait');
-let margin=10,s=Math.min((pw-margin*2)/c.width,(ph-margin*2)/c.height,25.4/96*1.5);doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-c.width*s)/2,(ph-c.height*s)/2,c.width*s,c.height*s)}
-doc.save('JadiPDF-by-bow.pdf')}
+let maxw=imgsize.value=='penuh'?pw-20:imgsize.value=='kecil'?80:140,s=Math.min(maxw/c.width,(ph-20)/c.height);doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-c.width*s)/2,(ph-c.height*s)/2,c.width*s,c.height*s)}
+showLink(URL.createObjectURL(doc.output('blob')),'JadiPDF-by-bow.pdf','📥 Ambil PDF-nya')}
 cfile.onchange=compress;target.onchange=compress;
 function compress(){let f=cfile.files[0];if(!f)return;let t=+target.value*1024,im=new Image();
 im.onload=()=>{let scale=1,q=.9;(function att(){let c=document.createElement('canvas');c.width=Math.max(200,im.width*scale);c.height=im.height*c.width/im.width;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
 c.toBlob(b=>{if(b.size>t&&(q>.35||scale>.25)){q>.35?q-=.12:scale*=.8;att()}else{blob=b;cinfo.innerHTML=`<div class="card">Asli: <b>${(f.size/1024).toFixed(0)} KB</b><br>Hasil: <b>${(b.size/1024).toFixed(0)} KB</b></div>`;cprev.innerHTML=`<div class="wm"><img src="${URL.createObjectURL(b)}"></div>`;dl3.disabled=false}},'image/jpeg',q)})()};
 im.src=URL.createObjectURL(f)}
-function dlCompressed(){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='file-kecil.jpg';a.click()}
+function dlCompressed(){showLink(URL.createObjectURL(blob),'file-kecil.jpg','📥 Ambil File Kecilnya')}
+function showLink(url,name,label){let d=document.createElement('div');d.className='card';d.innerHTML='<b>✅ Sudah jadi!</b><br><br><a href="'+url+'" download="'+name+'" target="_blank" style="display:block;background:#2eab66;color:#fff;padding:16px;border-radius:14px;text-align:center;font-size:18px;font-weight:bold;text-decoration:none">'+label+'</a>';document.querySelector('.wrap').appendChild(d);d.scrollIntoView({behavior:'smooth'})}
 if(window.Telegram&&Telegram.WebApp)Telegram.WebApp.ready();
 </script></body></html>
