@@ -36,16 +36,13 @@ function rotated(p){return new Promise(res=>{let im=new Image();im.onload=()=>{l
 async function makePdf(){const{jsPDF}=window.jspdf;let W=210,H=paper.value=='f4'?330:297,doc=null;
 for(let p of photos){let c=await rotated(p),land=c.width>c.height,pw=land?H:W,ph=land?W:H;
 if(!doc)doc=new jsPDF({unit:'mm',format:[pw,ph],orientation:land?'landscape':'portrait'});else doc.addPage([pw,ph],land?'landscape':'portrait');
-let s=Math.min(pw/c.width,ph/c.height);doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-c.width*s)/2,(ph-c.height*s)/2,c.width*s,c.height*s)}
-let url=URL.createObjectURL(doc.output('blob'));showLink(url,'JadiPDF-by-bow.pdf','📥 Ambil PDF-nya')}
+let margin=10,s=Math.min((pw-margin*2)/c.width,(ph-margin*2)/c.height,25.4/96*1.5);doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-c.width*s)/2,(ph-c.height*s)/2,c.width*s,c.height*s)}
+doc.save('JadiPDF-by-bow.pdf')}
 cfile.onchange=compress;target.onchange=compress;
 function compress(){let f=cfile.files[0];if(!f)return;let t=+target.value*1024,im=new Image();
 im.onload=()=>{let scale=1,q=.9;(function att(){let c=document.createElement('canvas');c.width=Math.max(200,im.width*scale);c.height=im.height*c.width/im.width;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
 c.toBlob(b=>{if(b.size>t&&(q>.35||scale>.25)){q>.35?q-=.12:scale*=.8;att()}else{blob=b;cinfo.innerHTML=`<div class="card">Asli: <b>${(f.size/1024).toFixed(0)} KB</b><br>Hasil: <b>${(b.size/1024).toFixed(0)} KB</b></div>`;cprev.innerHTML=`<div class="wm"><img src="${URL.createObjectURL(b)}"></div>`;dl3.disabled=false}},'image/jpeg',q)})()};
 im.src=URL.createObjectURL(f)}
-function dlCompressed(){showLink(URL.createObjectURL(blob),'file-kecil.jpg','📥 Ambil File Kecilnya')}
-function showLink(url,name,label){let d=document.createElement('div');d.className='card';
-d.innerHTML='<b>✅ PDF-nya sudah jadi!</b><br><br><a href="'+url+'" download="'+name+'" target="_blank" style="display:block;background:#2eab66;color:#fff;padding:16px;border-radius:14px;text-align:center;font-size:18px;font-weight:bold;text-decoration:none">'+label+'</a><br><small>Kalau nggak terdownload, tahan tombol hijau itu, pilih Download / Simpan.</small>';
-document.querySelector('.wrap').appendChild(d);d.scrollIntoView({behavior:'smooth'})}
+function dlCompressed(){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='file-kecil.jpg';a.click()}
 if(window.Telegram&&Telegram.WebApp)Telegram.WebApp.ready();
 </script></body></html>
